@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>Acorn keeps your novels as plain files in a folder you choose.</string>
+  <key>NSFileProviderDomainUsageDescription</key>
+  <string>Acorn keeps your novels as plain files in your synced folder.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>Acorn keeps your novels as plain files in a folder you choose.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>Acorn saves exported novels where you choose.</string>
+</dict>
+</plist>

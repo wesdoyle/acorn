@@ -1,0 +1,484 @@
+/* Acorn: a quiet northern shore. Fog paper, deep-water ink, and one
+   accent the colour of oxide paint on a boat hull.
+   One typeface throughout — Iowan Old Style, which ships with macOS. */
+
+:root {
+  color-scheme: light dark;
+  --paper: #eaeef0;
+  --shelf: #dde3e6;
+  --ink: #1c2a33;
+  --soft: #62727c;
+  --faint: #1c2a331f;
+  --acorn: #9a4f35;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sidebar: 17.5rem;
+  --margin: 13rem;
+  --gutter: 1.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121a20;
+    --shelf: #0d1418;
+    --ink: #cdd6da;
+    --soft: #7a8a93;
+    --faint: #cdd6da1c;
+    --acorn: #d48a66;
+  }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--serif);
+  font-variant-numeric: oldstyle-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  outline: 0;
+}
+
+button { cursor: pointer; }
+
+::selection { background: color-mix(in srgb, var(--acorn) 30%, transparent); }
+::placeholder { color: var(--soft); opacity: 0.65; }
+
+button:focus-visible {
+  outline: 2px solid var(--acorn);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.titlebar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 30px;
+  z-index: 5;
+}
+
+/* A table of contents, set the way a book sets one:
+   number, title, a dotted leader, and a figure at the right edge. */
+
+.contents { list-style: none; margin: 0; padding: 0; }
+
+.contents .row {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.3rem 0;
+  text-align: left;
+}
+
+.contents .n { flex: none; width: 1.7em; color: var(--soft); }
+
+.contents .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contents .t.untitled { font-style: italic; color: var(--soft); }
+
+.contents .dots {
+  flex: 1;
+  min-width: 1em;
+  margin: 0 0.45em;
+  border-bottom: 1px dotted var(--soft);
+  opacity: 0.55;
+  transform: translateY(-0.28em);
+}
+
+.contents .w { flex: none; color: var(--soft); font-size: 0.875em; }
+
+/* ── Library ─────────────────────────────────────────── */
+
+#library {
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem;
+}
+
+.shelf { width: min(26rem, 100%); }
+
+.mark { display: block; width: 2.6rem; margin: 0 auto 0.6rem; }
+.mark .nut { fill: var(--acorn); }
+.mark .cap { fill: var(--ink); }
+
+.shelf h1 {
+  margin: 0 0 2.6rem;
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+#novels { margin-bottom: 2.2rem; font-size: 1.125rem; }
+#novels:empty { display: none; }
+#novels .row:hover .t { color: var(--acorn); }
+
+#new-novel {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--faint);
+  transition: border-color 0.2s;
+}
+
+#new-novel:focus-within { border-color: var(--acorn); }
+
+#new-title { flex: 1; min-width: 0; font-size: 1.125rem; caret-color: var(--acorn); }
+
+#new-novel button { flex: none; color: var(--acorn); font-style: italic; }
+
+#where {
+  margin: 2.6rem 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--soft);
+}
+
+#places {
+  margin: 0.7rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.2rem;
+  font-size: 0.875rem;
+}
+
+#places button { font-style: italic; color: var(--acorn); }
+#where.trouble { font-style: normal; color: var(--ink); }
+
+/* ── Desk: sidebar and page ──────────────────────────── */
+
+#desk { display: flex; height: 100%; }
+
+#sidebar {
+  flex: none;
+  width: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: 3.4rem 1.4rem 1rem 1.6rem;
+  background: var(--shelf);
+  transition: margin-left 0.28s ease, opacity 0.6s;
+}
+
+.no-contents #sidebar { margin-left: calc(-1 * var(--sidebar)); visibility: hidden; transition: margin-left 0.28s ease, visibility 0s 0.28s; }
+
+#novel-title {
+  width: 100%;
+  margin-bottom: 1.3rem;
+  font-size: 1.3rem;
+  font-style: italic;
+  text-overflow: ellipsis;
+  caret-color: var(--acorn);
+}
+
+#chapters {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+}
+
+#chapters li { position: relative; }
+
+#chapters li.current .t { color: var(--acorn); }
+#chapters li.current .n { color: var(--acorn); }
+
+#chapters .del {
+  position: absolute;
+  right: 0;
+  top: 0.3rem;
+  padding: 0 0 0 0.6rem;
+  background: var(--shelf);
+  color: var(--soft);
+  font-style: italic;
+  opacity: 0;
+}
+
+#chapters li:hover .del, #chapters .del:focus-visible, #chapters .del.sure { opacity: 1; }
+#chapters .del:hover, #chapters .del.sure { color: var(--acorn); }
+
+#chapters.sorting li.lifted { opacity: 0.35; }
+#chapters.sorting .del { display: none; }
+#chapters li.drop-before::before,
+#chapters.drop-end li:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--acorn);
+}
+#chapters li.drop-before::before { top: -1px; }
+#chapters.drop-end li:last-child::after { bottom: -1px; }
+
+#add-chapter {
+  align-self: flex-start;
+  margin-top: 0.9rem;
+  padding-left: 1.7em;
+  color: var(--soft);
+  font-style: italic;
+}
+
+#add-chapter:hover, #all-novels:hover { color: var(--acorn); }
+
+#sidebar footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: auto;
+  padding-top: 1.2rem;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+#all-novels { font-style: italic; }
+
+#page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#page::-webkit-scrollbar { display: none; }
+
+.sheet {
+  width: min(33em, 100% - 3rem);
+  margin: 0 auto;
+  padding: 16vh 0 45vh;
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+
+/* ── Writing ─────────────────────────────────────────── */
+
+.number {
+  margin: 0;
+  font-style: italic;
+  color: var(--soft);
+}
+
+#title {
+  display: block;
+  width: 100%;
+  margin: 0.1rem 0 2.6rem;
+  font-size: 2rem;
+  line-height: 1.25;
+  caret-color: var(--acorn);
+}
+
+/* The textarea grows with its text: an invisible twin underneath holds
+   the same words, one block per line, and sets the height for both.
+   The twin also tells margin notes how far down the page each line sits. */
+.grow { display: grid; }
+
+.grow > textarea, #twin {
+  grid-area: 1 / 1;
+  min-height: 50vh;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: inherit;
+  line-height: inherit;
+}
+
+#twin { visibility: hidden; }
+
+#prose {
+  resize: none;
+  overflow: hidden;
+  caret-color: var(--acorn);
+  cursor: text;
+}
+
+/* ── Reading: the same words, typeset as a book ──────── */
+
+#reading {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: auto;
+}
+
+#reading header { margin-bottom: 3.4rem; text-align: center; }
+
+#reading .numeral {
+  display: block;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--acorn);
+  font-variant-numeric: lining-nums;
+}
+
+#reading h2 {
+  margin: 1.1rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+#reading p {
+  margin: 0;
+  text-indent: 1.5em;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hanging-punctuation: first;
+}
+
+#reading p.flush { text-indent: 0; }
+#reading p.after-break { margin-top: 1.75em; }
+
+#reading p.opening::first-letter {
+  float: left;
+  margin: 0.07em 0.09em 0 0;
+  font-size: 3.5em;
+  line-height: 0.82;
+  color: var(--acorn);
+}
+
+#reading .break {
+  margin: 1.75em 0;
+  text-align: center;
+  text-indent: 0;
+  letter-spacing: 0.6em;
+  color: var(--acorn);
+}
+
+#reading .empty { text-align: center; text-indent: 0; font-style: italic; color: var(--soft); }
+
+#reading .onward {
+  display: block;
+  margin: 4.5rem auto 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--soft);
+}
+
+#reading .onward b { display: block; font-weight: 400; font-style: normal; color: var(--ink); }
+#reading .onward:hover b { color: var(--acorn); }
+
+/* ── Margin notes: beside the paragraph they are about ── */
+
+/* With notes showing, the sheet moves over to leave them a margin. */
+.notes-on .sheet {
+  width: min(33em, 100% - 3rem - var(--margin) - var(--gutter));
+  margin-left: max(1.5rem, calc((100% - 33em - var(--margin) - var(--gutter)) / 2));
+  margin-right: 0;
+}
+
+#margin {
+  position: absolute;
+  top: 0;
+  width: calc(var(--margin) + var(--gutter));
+  padding-left: var(--gutter);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  cursor: text;
+}
+
+#margin .note {
+  position: absolute;
+  left: var(--gutter);
+  width: var(--margin);
+  padding: 0 0 0 0.7rem;
+  border-left: 1px solid var(--faint);
+  resize: none;
+  overflow: hidden;
+  color: var(--soft);
+  font-style: italic;
+  caret-color: var(--acorn);
+  cursor: text;
+}
+
+#margin .note:hover { border-color: var(--soft); }
+#margin .note:focus { border-color: var(--acorn); color: var(--ink); }
+
+#margin .hint {
+  position: absolute;
+  left: var(--gutter);
+  width: var(--margin);
+  margin: 0;
+  padding-left: 0.7rem;
+  font-style: italic;
+  color: var(--soft);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* ── Status and messages ─────────────────────────────── */
+
+#status {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 1.4rem;
+  align-items: baseline;
+  font-size: 0.875rem;
+  color: var(--soft);
+  transition: opacity 0.6s;
+}
+
+#margin { transition: opacity 0.6s; }
+
+#mode { font-style: italic; color: var(--acorn); }
+#notes-toggle { font-style: italic; }
+#notes-toggle:hover { color: var(--acorn); }
+
+/* While the words are coming, everything else steps back. */
+.typing #sidebar { opacity: 0.3; }
+.typing #status { opacity: 0; }
+.typing #margin { opacity: 0.45; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2.2rem;
+  transform: translateX(-50%);
+  max-width: min(34rem, 100% - 3rem);
+  padding: 0.6rem 1.1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  z-index: 10;
+}
+
+#toast.problem { cursor: pointer; }
+
+@media (max-width: 640px) {
+  :root { --sidebar: 14rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

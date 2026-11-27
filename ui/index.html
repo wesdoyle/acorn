@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acorn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="titlebar" data-tauri-drag-region></div>
+
+  <main id="library" hidden>
+    <div class="shelf">
+      <svg class="mark" viewBox="302 310 420 522" aria-hidden="true">
+        <path class="cap" d="M322 480a190 150 0 0 1 380 0z"/>
+        <path class="nut" d="M346 512h332c0 150-80 262-166 300-86-38-166-150-166-300z"/>
+      </svg>
+      <h1>Acorn</h1>
+      <ol id="novels" class="contents"></ol>
+      <form id="new-novel">
+        <input id="new-title" type="text" placeholder="Title of a new novel" aria-label="Title of a new novel" autocomplete="off" spellcheck="false">
+        <button type="submit">Start writing</button>
+      </form>
+      <p id="where"></p>
+      <p id="places"></p>
+    </div>
+  </main>
+
+  <div id="desk" hidden>
+    <aside id="sidebar">
+      <input id="novel-title" type="text" aria-label="Novel title" placeholder="Untitled novel" autocomplete="off" spellcheck="false">
+      <ol id="chapters" class="contents"></ol>
+      <button id="add-chapter" type="button">Add a chapter</button>
+      <footer>
+        <span id="total"></span>
+        <button id="all-novels" type="button">All novels</button>
+      </footer>
+    </aside>
+
+    <section id="page">
+      <div id="writing" class="sheet">
+        <p id="number" class="number"></p>
+        <input id="title" type="text" placeholder="Chapter title" aria-label="Chapter title" autocomplete="off">
+        <div id="grow" class="grow">
+          <div id="twin" aria-hidden="true"></div>
+          <textarea id="prose" placeholder="Begin." aria-label="Chapter text" spellcheck="true"></textarea>
+        </div>
+      </div>
+      <article id="reading" class="sheet" hidden></article>
+      <div id="margin" aria-label="Margin notes" hidden></div>
+    </section>
+
+    <div id="status">
+      <span id="count"></span>
+      <button id="notes-toggle" type="button">Notes</button>
+      <button id="mode" type="button">Read</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
