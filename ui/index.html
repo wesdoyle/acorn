@@ -11,14 +11,16 @@
 
   <main id="library" hidden>
     <div class="shelf">
-      <svg class="mark" viewBox="302 310 420 522" aria-hidden="true">
-        <path class="cap" d="M322 480a190 150 0 0 1 380 0z"/>
-        <path class="nut" d="M346 512h332c0 150-80 262-166 300-86-38-166-150-166-300z"/>
+      <svg class="mark" viewBox="212 256 600 630" aria-hidden="true">
+        <g transform="rotate(-32 512 571)">
+          <path class="cap" d="M322 480a190 150 0 0 1 380 0z"/>
+          <path class="nut" d="M346 512h332c0 150-80 262-166 300-86-38-166-150-166-300z"/>
+        </g>
       </svg>
       <h1>Acorn</h1>
       <ol id="novels" class="contents"></ol>
       <form id="new-novel">
-        <input id="new-title" type="text" placeholder="Title of a new novel" aria-label="Title of a new novel" autocomplete="off" spellcheck="false">
+        <input id="new-title" type="text" placeholder="Title of a new work" aria-label="Title of a new work" autocomplete="off" spellcheck="false">
         <button type="submit">Start writing</button>
       </form>
       <p id="where"></p>
@@ -34,12 +36,12 @@
       </svg>
     </button>
     <aside id="sidebar">
-      <input id="novel-title" type="text" aria-label="Novel title" placeholder="Untitled novel" autocomplete="off" spellcheck="false">
+      <input id="novel-title" type="text" aria-label="Title of the work" placeholder="Untitled work" autocomplete="off" spellcheck="false">
       <ol id="chapters" class="contents"></ol>
       <button id="add-chapter" type="button">Add a chapter</button>
       <footer>
         <span id="total"></span>
-        <button id="all-novels" type="button">All novels</button>
+        <button id="all-novels" type="button">All works</button>
       </footer>
     </aside>
 

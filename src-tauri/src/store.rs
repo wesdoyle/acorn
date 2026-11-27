@@ -86,7 +86,7 @@ pub fn novel_folder(lib: &Path, dir: &str) -> Result<PathBuf> {
     if novel.join(MANIFEST).is_file() {
         Ok(novel)
     } else {
-        Err("That novel’s folder is no longer there.".into())
+        Err("That work’s folder is no longer there.".into())
     }
 }
 
@@ -160,7 +160,7 @@ fn has_chapter(manifest: &Manifest, id: &str) -> Result<()> {
     if manifest.chapters.iter().any(|c| c.id == id) {
         Ok(())
     } else {
-        Err(format!("There is no chapter \"{id}\" in this novel"))
+        Err(format!("There is no chapter \"{id}\" in this work"))
     }
 }
 
@@ -191,10 +191,10 @@ pub fn list_novels(lib: &Path) -> Result<Vec<NovelSummary>> {
 pub fn create_novel(lib: &Path, title: &str) -> Result<String> {
     let title = title.trim();
     if title.is_empty() {
-        return Err("Give the novel a title".into());
+        return Err("Give the work a title".into());
     }
     fs::create_dir_all(lib).map_err(e)?;
-    let dir = unique(&slug(title, "novel"), |name| lib.join(name).exists());
+    let dir = unique(&slug(title, "work"), |name| lib.join(name).exists());
     let novel = lib.join(&dir);
     fs::create_dir_all(novel.join("chapters")).map_err(e)?;
     store(
@@ -321,11 +321,11 @@ pub fn reorder_chapters(lib: &Path, dir: &str, ids: &[String]) -> Result<()> {
             .chapters
             .iter()
             .position(|c| &c.id == id)
-            .ok_or("The chapter list changed on disk. Reopen the novel and try again.")?;
+            .ok_or("The chapter list changed on disk. Reopen the work and try again.")?;
         reordered.push(manifest.chapters.remove(at));
     }
     if !manifest.chapters.is_empty() {
-        return Err("The chapter list changed on disk. Reopen the novel and try again.".into());
+        return Err("The chapter list changed on disk. Reopen the work and try again.".into());
     }
     manifest.chapters = reordered;
     store(&novel, &manifest)
@@ -436,7 +436,7 @@ pub fn export_archive(lib: &Path, dir: &str) -> Result<(String, Vec<u8>)> {
 
     let novel = novel_dir(lib, dir)?;
     let manifest = load(&novel)?;
-    let name = file_name(&manifest.title, "Novel");
+    let name = file_name(&manifest.title, "Work");
     let width = manifest.chapters.len().to_string().len().max(2);
     let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));

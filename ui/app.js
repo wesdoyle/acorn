@@ -77,7 +77,7 @@ function flush() {
     jobs.push([async () => {
       const setAside = await invoke('save_chapter', args);
       base = args.text;
-      if (setAside) toast('This chapter was also changed on another device. That version is in the novel’s trash folder.', true);
+      if (setAside) toast('This chapter was also changed on another device. That version is in the work’s trash folder.', true);
     }, 'text']);
   }
   if (chapter && dirty.notes) {
@@ -177,10 +177,10 @@ function renderWhere(info, trouble) {
     return;
   }
   els.where.textContent = {
-    icloud: 'Your novels sync through iCloud Drive, in the Acorn folder.',
-    google: 'Your novels sync through Google Drive, in the Acorn folder.',
-    documents: 'Your novels are in Documents, in the Acorn folder. They are not synced.',
-  }[place] || `Your novels are in ${info?.path || 'the Acorn folder'}.`;
+    icloud: 'Your works sync through iCloud Drive, in the Acorn folder.',
+    google: 'Your works sync through Google Drive, in the Acorn folder.',
+    documents: 'Your works are in Documents, in the Acorn folder. They are not synced.',
+  }[place] || `Your works are in ${info?.path || 'the Acorn folder'}.`;
   const offers = [];
   if (place !== 'google') offers.push(offer('Sync with Google Drive', () => {
     if (info?.google) return moveLibrary('google');
@@ -198,7 +198,7 @@ async function moveLibrary(place) {
     if (moved.cancelled) return;
     await showLibrary();
     if (moved.copied) {
-      const n = moved.copied === 1 ? '1 novel was' : `${moved.copied} novels were`;
+      const n = moved.copied === 1 ? '1 work was' : `${moved.copied} works were`;
       toast(`${n} copied to the new folder. The originals are still in the old one.`);
     }
   } catch (err) {
@@ -213,7 +213,7 @@ els.newNovel.addEventListener('submit', async (event) => {
   try {
     openNovel(await invoke('create_novel', { title }), 'title');
   } catch (err) {
-    toast(`Couldn’t start the novel. ${err}`, true);
+    toast(`Couldn’t start the work. ${err}`, true);
   }
 });
 
@@ -421,7 +421,7 @@ async function deleteChapter(id) {
     novel = await invoke('open_novel', { dir: novel.dir });
     chapter = null;
     await openChapter(stay);
-    toast('Chapter deleted. Its text is kept in the novel’s trash folder.');
+    toast('Chapter deleted. Its text is kept in the work’s trash folder.');
   } catch (err) {
     toast(`Couldn’t delete the chapter. ${err}`, true);
   }
@@ -1053,7 +1053,7 @@ async function exportManuscript() {
   if (!novel || !(await flush())) return;
   try {
     await invoke('export_manuscript', { dir: novel.dir });
-    toast('Manuscript exported. It’s in the novel’s folder, shown in Finder.');
+    toast('Manuscript exported. It’s in the work’s folder, shown in Finder.');
   } catch (err) {
     toast(`Couldn’t export the manuscript. ${err}`, true);
   }

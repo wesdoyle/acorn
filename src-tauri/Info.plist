@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>Acorn keeps your novels as plain files in a folder you choose.</string>
+  <string>Acorn keeps your works as plain files in a folder you choose.</string>
   <key>NSFileProviderDomainUsageDescription</key>
-  <string>Acorn keeps your novels as plain files in your synced folder.</string>
+  <string>Acorn keeps your works as plain files in your synced folder.</string>
   <key>NSDesktopFolderUsageDescription</key>
-  <string>Acorn keeps your novels as plain files in a folder you choose.</string>
+  <string>Acorn keeps your works as plain files in a folder you choose.</string>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>Acorn saves exported novels where you choose.</string>
+  <string>Acorn saves exported works where you choose.</string>
 </dict>
 </plist>

@@ -136,7 +136,7 @@ button:focus-visible {
 
 .shelf { width: min(26rem, 100%); }
 
-.mark { display: block; width: 2.6rem; margin: 0 auto 0.6rem; }
+.mark { display: block; width: 3.7rem; margin: 0 auto 0.4rem; }
 .mark .nut { fill: var(--acorn); }
 .mark .cap { fill: var(--ink); }
 
@@ -507,10 +507,12 @@ button:focus-visible {
 
 /* ── Status and messages ─────────────────────────────── */
 
+/* Above the margin and the page-turn edges, which reach down behind it. */
 #status {
   position: fixed;
   right: 1.5rem;
   bottom: 1rem;
+  z-index: 4;
   display: flex;
   gap: 1.4rem;
   align-items: baseline;

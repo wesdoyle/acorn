@@ -164,7 +164,7 @@ async fn move_library(app: AppHandle, place: String) -> Result<Moved> {
             .ok_or("Google Drive for desktop isn’t set up on this Mac.")?
             .join("Acorn"),
         "choose" => {
-            let mut dialog = app.dialog().file().set_title("Choose a folder for your novels");
+            let mut dialog = app.dialog().file().set_title("Choose a folder for your works");
             if let Some(start) = old.parent().filter(|parent| parent.is_dir()) {
                 dialog = dialog.set_directory(start);
             }
@@ -356,7 +356,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .item(&item("quit", "Quit Acorn", "CmdOrCtrl+Q")?)
         .build()?;
     let file = SubmenuBuilder::new(app, "File")
-        .item(&item("library", "All Novels", "CmdOrCtrl+O")?)
+        .item(&item("library", "All Works", "CmdOrCtrl+O")?)
         .separator()
         .item(&item("export", "Export Manuscript", "CmdOrCtrl+E")?)
         .item(&item("export-zip", "Export as Zip…", "CmdOrCtrl+Shift+E")?)

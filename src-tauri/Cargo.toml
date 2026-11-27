@@ -1,7 +1,7 @@
 [package]
 name = "acorn"
 version = "0.1.0"
-description = "A minimal writing app for novels"
+description = "A minimal writing app for prose"
 edition = "2021"
 
 [build-dependencies]
