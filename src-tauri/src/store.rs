@@ -80,6 +80,16 @@ fn novel_dir(lib: &Path, dir: &str) -> Result<PathBuf> {
     Ok(lib.join(safe(dir)?))
 }
 
+/// The folder a novel is kept in.
+pub fn novel_folder(lib: &Path, dir: &str) -> Result<PathBuf> {
+    let novel = novel_dir(lib, dir)?;
+    if novel.join(MANIFEST).is_file() {
+        Ok(novel)
+    } else {
+        Err("That novel’s folder is no longer there.".into())
+    }
+}
+
 fn chapter_path(novel: &Path, id: &str) -> Result<PathBuf> {
     Ok(novel.join("chapters").join(format!("{}.md", safe(id)?)))
 }

@@ -204,6 +204,23 @@ button:focus-visible {
 
 .no-contents #sidebar { margin-left: calc(-1 * var(--sidebar)); visibility: hidden; transition: margin-left 0.28s ease, visibility 0s 0.28s; }
 
+/* Sits in the title bar beside the window buttons, so the contents can be
+   brought back after they are hidden. */
+#contents-toggle {
+  position: fixed;
+  top: 8px;
+  left: 82px;
+  z-index: 6;
+  display: grid;
+  padding: 2px;
+  color: var(--soft);
+  opacity: 0.7;
+  transition: opacity 0.6s;
+}
+
+#contents-toggle:hover { color: var(--acorn); opacity: 1; }
+.typing #contents-toggle { opacity: 0; }
+
 #novel-title {
   width: 100%;
   margin-bottom: 1.3rem;
@@ -402,6 +419,43 @@ button:focus-visible {
 #reading .onward b { display: block; font-weight: 400; font-style: normal; color: var(--ink); }
 #reading .onward:hover b { color: var(--acorn); }
 
+/* ── Reading in pages, like an e-reader ───────────────── */
+
+/* The chapter flows into columns one page wide, set side by side, and the
+   page shows one of them at a time. */
+.paged #page { overflow: hidden; }
+
+.paged #reading {
+  height: 100%;
+  padding: 5.5rem 0 4.5rem;
+  overflow: hidden;
+}
+
+.paged #reading .flow {
+  height: 100%;
+  column-fill: auto;
+  transition: transform 0.28s ease;
+}
+
+.paged #reading header { margin-bottom: 2.8rem; break-inside: avoid; }
+.paged #reading p { orphans: 2; widows: 2; }
+.paged #reading .onward { margin-top: 3rem; break-inside: avoid; }
+
+.turn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3.25rem;
+  font-size: 1.7rem;
+  color: var(--soft);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.turn:hover, .turn:focus-visible { opacity: 1; }
+#page-prev { left: 0; }
+#page-next { right: 0; }
+
 /* ── Margin notes: beside the paragraph they are about ── */
 
 /* With notes showing, the sheet moves over to leave them a margin. */
@@ -419,6 +473,7 @@ button:focus-visible {
   font-size: 0.875rem;
   line-height: 1.45;
   cursor: text;
+  z-index: 1;
 }
 
 #margin .note {
@@ -467,8 +522,8 @@ button:focus-visible {
 #margin { transition: opacity 0.6s; }
 
 #mode { font-style: italic; color: var(--acorn); }
-#notes-toggle { font-style: italic; }
-#notes-toggle:hover { color: var(--acorn); }
+#notes-toggle, #paging { font-style: italic; }
+#notes-toggle:hover, #paging:hover { color: var(--acorn); }
 
 /* While the words are coming, everything else steps back. */
 .typing #sidebar { opacity: 0.3; }

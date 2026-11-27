@@ -9,7 +9,8 @@ const els = {
   total: $('total'), allNovels: $('all-novels'), page: $('page'),
   writing: $('writing'), number: $('number'), title: $('title'), twin: $('twin'), prose: $('prose'),
   reading: $('reading'), margin: $('margin'), count: $('count'), notesToggle: $('notes-toggle'),
-  mode: $('mode'), toast: $('toast'), settings: $('settings'), settingsDone: $('settings-done'),
+  folio: $('folio'), paging: $('paging'), prev: $('page-prev'), next: $('page-next'),
+  contentsToggle: $('contents-toggle'), mode: $('mode'), toast: $('toast'), settings: $('settings'), settingsDone: $('settings-done'),
 };
 
 let novel = null;      // { dir, title, chapters: [{ id, title, words }] }
@@ -19,6 +20,10 @@ let lines = [''];      // the open chapter's text, line by line
 let notes = [];        // the open chapter's margin notes: { line, text, el }
 let notesOn = false;   // whether the margin is showing
 let reading = false;
+let paged = true;      // when reading: turn pages, or scroll
+let pageAt = 0;        // the page showing, counted from zero
+let pageCount = 1;
+let landOnLast = false; // the next chapter opened should show its last page
 let dirty = { text: false, title: false, novel: false, notes: false };
 let timer = 0;
 let queue = Promise.resolve(true);
@@ -183,6 +188,7 @@ function renderWhere(info, trouble) {
   }));
   if (place !== 'icloud' && info?.icloud) offers.push(offer('Sync with iCloud Drive', () => moveLibrary('icloud')));
   offers.push(offer('Choose a folder…', () => moveLibrary('choose')));
+  offers.push(offer('Show in Finder', showInFinder));
   els.places.replaceChildren(...offers);
 }
 
@@ -280,6 +286,8 @@ async function openChapter(id, focus = 'start') {
   els.title.value = chapter.title;
   setProse(text);
   notes = anchored(found);
+  pageAt = landOnLast ? Infinity : 0;
+  landOnLast = false;
   renderContents();
   renderSheet();
   renderNotes();
@@ -341,6 +349,7 @@ function renderSheet() {
   els.reading.hidden = !reading;
   els.mode.textContent = reading ? 'Write' : 'Read';
   if (reading) renderReading(n);
+  layoutPages();
 }
 
 els.prose.addEventListener('input', () => {
@@ -441,6 +450,7 @@ function step(by) {
 }
 
 els.addChapter.addEventListener('click', addChapter);
+els.contentsToggle.addEventListener('click', () => toggleContents());
 els.allNovels.addEventListener('click', showLibrary);
 
 // Click a chapter to open it; drag it to move it.
@@ -548,7 +558,7 @@ function renderReading(n) {
     const p = document.createElement('p');
     p.dataset.line = at;
     // A line of only asterisks, dashes or a # marks a scene break.
-    if (/^([*#~-]\s*){1,5}$/.test(text)) {
+    if (/^([*#~—–-]\s*){1,5}$/.test(text)) {
       p.className = 'break';
       p.textContent = '***';
       body.push(p);
@@ -574,7 +584,10 @@ function renderReading(n) {
     p.textContent = 'Nothing written here yet.';
     body.push(p);
   }
-  els.reading.replaceChildren(header, ...body);
+  const flow = document.createElement('div');
+  flow.className = 'flow';
+  flow.append(header, ...body);
+  els.reading.replaceChildren(flow);
   const next = novel.chapters[n];
   if (next) {
     const onward = document.createElement('button');
@@ -587,20 +600,108 @@ function renderReading(n) {
       onward.append(b);
     }
     onward.addEventListener('click', () => openChapter(next.id));
-    els.reading.append(onward);
+    flow.append(onward);
   }
 }
 
 function toggleReading() {
   if (!novel) return;
   reading = !reading;
+  pageAt = 0;
   renderSheet();
-  layoutNotes();
   els.page.scrollTop = 0;
   if (!reading) els.prose.focus({ preventScroll: true });
 }
 
 els.mode.addEventListener('click', toggleReading);
+
+/* ── Reading in pages ─────────────────────────────────── */
+
+const PAGE_GAP = 64; // the space between one page and the next, in pixels
+
+// Sets the chapter out in pages and shows the current one. In scroll mode,
+// or when writing, it puts things back to one long sheet.
+function layoutPages() {
+  const on = reading && paged;
+  document.body.classList.toggle('paged', on);
+  els.folio.hidden = !on;
+  els.prev.hidden = !on;
+  els.next.hidden = !on;
+  els.paging.hidden = !reading;
+  els.paging.textContent = paged ? 'Scroll' : 'Pages';
+  const flow = els.reading.firstElementChild;
+  if (flow && !on) flow.removeAttribute('style');
+  if (flow && on) {
+    els.page.scrollTop = 0;
+    const width = els.reading.clientWidth;
+    flow.style.columnWidth = `${width}px`;
+    flow.style.columnGap = `${PAGE_GAP}px`;
+    pageCount = Math.max(1, Math.round((flow.scrollWidth + PAGE_GAP) / (width + PAGE_GAP)));
+    pageAt = Math.min(Math.max(pageAt, 0), pageCount - 1);
+    flow.style.transform = `translateX(${-pageAt * (width + PAGE_GAP)}px)`;
+    els.folio.textContent = `Page ${pageAt + 1} of ${pageCount}`;
+  }
+  layoutNotes();
+}
+
+// Turns forward or back. Past the last page is the next chapter; before
+// the first is the end of the chapter before.
+function turn(by) {
+  if (!novel || !(reading && paged)) return;
+  const to = pageAt + by;
+  const at = novel.chapters.indexOf(chapter);
+  if (to >= pageCount) {
+    if (novel.chapters[at + 1]) openChapter(novel.chapters[at + 1].id);
+  } else if (to < 0) {
+    if (!novel.chapters[at - 1]) return;
+    landOnLast = true;
+    openChapter(novel.chapters[at - 1].id);
+  } else {
+    pageAt = to;
+    layoutPages();
+  }
+}
+
+function setPaging(on) {
+  paged = on;
+  remember('acorn.paging', on ? 'pages' : 'scroll');
+  pageAt = 0;
+  layoutPages();
+}
+
+els.paging.addEventListener('click', () => setPaging(!paged));
+els.prev.addEventListener('click', () => turn(-1));
+els.next.addEventListener('click', () => turn(1));
+
+document.addEventListener('keydown', (event) => {
+  if (!(reading && paged) || !els.settings.hidden) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.matches?.('textarea, input')) return;
+  const forward = ['ArrowRight', 'PageDown'].includes(event.key) || (event.key === ' ' && !event.shiftKey);
+  const back = ['ArrowLeft', 'PageUp'].includes(event.key) || (event.key === ' ' && event.shiftKey);
+  if (!forward && !back) return;
+  event.preventDefault();
+  turn(forward ? 1 : -1);
+});
+
+// A swipe or a turn of the wheel turns one page, then rests a moment so
+// the tail of the gesture doesn't turn another.
+let wheelSum = 0;
+let wheelLast = 0;
+let wheelRest = 0;
+els.page.addEventListener('wheel', (event) => {
+  if (!(reading && paged)) return;
+  event.preventDefault();
+  const now = Date.now();
+  if (now < wheelRest) return;
+  if (now - wheelLast > 200) wheelSum = 0;
+  wheelLast = now;
+  wheelSum += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  if (Math.abs(wheelSum) < 60) return;
+  turn(wheelSum > 0 ? 1 : -1);
+  wheelSum = 0;
+  wheelRest = now + 700;
+}, { passive: false });
 
 /* ── Margin notes ─────────────────────────────────────── */
 
@@ -629,6 +730,20 @@ function anchors() {
 }
 
 const pageY = (el) => el.getBoundingClientRect().top - els.page.getBoundingClientRect().top + els.page.scrollTop;
+
+// Where an anchor sits: how far down the page, and whether it is on the
+// page now showing (always, unless reading in pages).
+function place(el) {
+  const flow = els.reading.firstElementChild;
+  if (!(reading && paged && flow)) return { y: pageY(el), shown: true };
+  // A paragraph split across two pages belongs to the page it starts on.
+  const box = el.getClientRects()[0] || el.getBoundingClientRect();
+  const across = box.left - flow.getBoundingClientRect().left;
+  return {
+    y: box.top - els.page.getBoundingClientRect().top,
+    shown: Math.round(across / (els.reading.clientWidth + PAGE_GAP)) === pageAt,
+  };
+}
 
 function noteField(note) {
   const field = document.createElement('textarea');
@@ -686,10 +801,10 @@ function layoutNotes() {
   els.margin.style.height = `${sheet.offsetHeight}px`;
   const marks = anchors();
   const nudge = 6; // the note's smaller type sits lower in the line
-  const topOf = (line) => {
+  const spot = (line) => {
     let mark = marks[0];
     for (const m of marks) { if (m.line > line) break; mark = m; }
-    return mark ? pageY(mark.el) + nudge : 0;
+    return mark ? place(mark.el) : { y: 0, shown: true };
   };
   let hint = els.margin.querySelector('.hint');
   if (!notes.length) {
@@ -699,16 +814,21 @@ function layoutNotes() {
       hint.textContent = 'Click here, beside a paragraph, to leave a note.';
       els.margin.append(hint);
     }
-    hint.style.top = `${topOf(0)}px`;
+    const first = marks.map((m) => place(m.el)).find((p) => p.shown);
+    hint.style.top = `${(first?.y ?? 0) + nudge}px`;
     return;
   }
   hint?.remove();
   let floor = 0;
   for (const note of [...notes].sort((a, b) => a.line - b.line)) {
     const field = note.el;
+    if (!field) continue; // its field is made a moment later, by renderNotes
+    const { y, shown } = spot(note.line);
+    field.hidden = !shown;
+    if (!shown) continue;
     field.style.height = 'auto';
     field.style.height = `${field.scrollHeight}px`;
-    const top = Math.max(topOf(note.line), floor);
+    const top = Math.max(y + nudge, floor);
     field.style.top = `${top}px`;
     floor = top + field.offsetHeight + 12;
   }
@@ -719,7 +839,7 @@ function showNotes(on) {
   document.body.classList.toggle('notes-on', on);
   remember('acorn.notes', on ? 'shown' : 'hidden');
   renderNotesToggle();
-  layoutNotes();
+  layoutPages();
 }
 
 // Opens the note beside a line, starting one if there is none.
@@ -748,12 +868,15 @@ function currentLine() {
 }
 
 function lineAt(y) {
-  let line = 0;
+  let line = null;
   for (const mark of anchors()) {
-    if (pageY(mark.el) > y) break;
+    const spot = place(mark.el);
+    if (!spot.shown) continue;
+    if (line === null) line = mark.line;
+    if (spot.y > y) break;
     line = mark.line;
   }
-  return line;
+  return line ?? 0;
 }
 
 // Clicking the empty margin starts a note beside the paragraph at that height.
@@ -764,7 +887,7 @@ els.margin.addEventListener('mousedown', (event) => {
 });
 
 els.notesToggle.addEventListener('click', () => showNotes(!notesOn));
-new ResizeObserver(() => layoutNotes()).observe(els.page);
+new ResizeObserver(() => layoutPages()).observe(els.page);
 
 /* ── Sync: pick up changes made on another device ─────── */
 
@@ -807,6 +930,63 @@ async function refresh() {
 window.addEventListener('focus', refresh);
 setInterval(() => { if (document.hasFocus()) refresh(); }, 20000);
 
+/* ── Typing aids ──────────────────────────────────────── */
+
+// Replaces part of a text field the way typing would, so Undo still works.
+function retype(field, start, end, text) {
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(start, end);
+  document.execCommand('insertText', false, text);
+}
+
+// Two hyphens typed in a row become an em dash.
+document.addEventListener('beforeinput', (event) => {
+  const field = event.target;
+  if (event.inputType !== 'insertText' || event.data !== '-') return;
+  if (!field.matches?.('textarea, input[type="text"]')) return;
+  const at = field.selectionStart;
+  if (at !== field.selectionEnd || field.value[at - 1] !== '-') return;
+  event.preventDefault();
+  retype(field, at - 1, at, '—');
+});
+
+// Italics are written as *asterisks* around the words, and shown as real
+// italics when reading. This puts the asterisks around the selection, or
+// takes them away if they are already there.
+function italicize() {
+  const field = document.activeElement;
+  if (field !== els.prose && !field?.classList?.contains('note')) return;
+  const { value, selectionStart: from, selectionEnd: to } = field;
+  const chosen = value.slice(from, to);
+  const single = (text, i) => text[i] === '*' && text[i - 1] !== '*' && text[i + 1] !== '*';
+  if (!chosen && value.slice(from - 1, from + 1) === '**' && value[from - 2] !== '*' && value[from + 1] !== '*') {
+    // An empty pair, just made: take it back.
+    retype(field, from - 1, from + 1, '');
+  } else if (chosen.length > 1 && single(chosen, 0) && single(chosen, chosen.length - 1)) {
+    retype(field, from, to, chosen.slice(1, -1));
+    field.setSelectionRange(from, to - 2);
+  } else if (single(value, from - 1) && single(value, to)) {
+    retype(field, from - 1, to + 1, chosen);
+    field.setSelectionRange(from - 1, to - 1);
+  } else {
+    // Keep the asterisks tight against the words, not against spaces.
+    const lead = chosen.length - chosen.trimStart().length;
+    const trail = chosen.length - chosen.trimEnd().length;
+    const core = chosen.trim();
+    if (!core && chosen) return;
+    retype(field, from + lead, to - trail, `*${core}*`);
+    field.setSelectionRange(from + lead + 1, to - trail + 1);
+  }
+}
+
+async function showInFinder() {
+  try {
+    await invoke('show_in_finder', { dir: novel?.dir ?? null });
+  } catch (err) {
+    toast(`Couldn’t show the folder. ${err}`, true);
+  }
+}
+
 /* ── Settings ─────────────────────────────────────────── */
 
 // 'light' or 'dark' holds the look whatever the Mac is set to;
@@ -824,6 +1004,7 @@ function applyTheme(theme) {
 const settings = {
   theme: { get: () => recall('acorn.theme') || 'system', set: applyTheme },
   notes: { get: () => (notesOn ? 'shown' : 'hidden'), set: (value) => showNotes(value === 'shown') },
+  paging: { get: () => (paged ? 'pages' : 'scroll'), set: (value) => setPaging(value === 'pages') },
 };
 
 function renderSettings() {
@@ -895,6 +1076,9 @@ const menu = {
   'add-note': () => addNote(currentLine()),
   'notes': () => novel && showNotes(!notesOn),
   'settings': openSettings,
+  'italic': italicize,
+  'paging': () => setPaging(!paged),
+  'finder': showInFinder,
   'new-chapter': addChapter,
   'previous': () => step(-1),
   'next': () => step(1),
@@ -914,6 +1098,7 @@ listen('save-and-quit', async () => {
 /* ── Start ────────────────────────────────────────────── */
 
 applyTheme(recall('acorn.theme'));
+paged = recall('acorn.paging') !== 'scroll';
 if (recall('acorn.contents') === 'hidden') document.body.classList.add('no-contents');
 if (recall('acorn.notes') === 'shown') showNotes(true);
 const last = recall('acorn.novel');

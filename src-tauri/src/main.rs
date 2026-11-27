@@ -194,6 +194,23 @@ fn open_privacy_settings() {
         .spawn();
 }
 
+/// Opens a novel's folder in Finder, or the folder of all novels when no
+/// novel is given.
+#[tauri::command]
+fn show_in_finder(app: AppHandle, dir: Option<String>) -> Result<()> {
+    let lib = library(&app)?;
+    let folder = match dir {
+        Some(dir) => store::novel_folder(&lib, &dir)?,
+        None => lib,
+    };
+    if !folder.is_dir() {
+        return Err("That folder is no longer there.".into());
+    }
+    #[cfg(target_os = "macos")]
+    std::process::Command::new("open").arg(&folder).spawn().map_err(e)?;
+    Ok(())
+}
+
 fn reveal(path: &Path) {
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();
@@ -343,6 +360,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .separator()
         .item(&item("export", "Export Manuscript", "CmdOrCtrl+E")?)
         .item(&item("export-zip", "Export as Zip…", "CmdOrCtrl+Shift+E")?)
+        .separator()
+        .item(&item("finder", "Show in Finder", "CmdOrCtrl+Shift+F")?)
         .build()?;
     let edit = SubmenuBuilder::new(app, "Edit")
         .undo()
@@ -352,6 +371,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .copy()
         .paste()
         .select_all()
+        .separator()
+        .item(&item("italic", "Italic", "CmdOrCtrl+I")?)
         .build()?;
     let chapter = SubmenuBuilder::new(app, "Chapter")
         .item(&item("new-chapter", "New Chapter", "CmdOrCtrl+N")?)
@@ -366,6 +387,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .build()?;
     let view = SubmenuBuilder::new(app, "View")
         .item(&item("read", "Read or Write", "CmdOrCtrl+R")?)
+        .item(&item("paging", "Read in Pages or Scroll", "CmdOrCtrl+Shift+P")?)
         .item(&item("contents", "Show or Hide Contents", "CmdOrCtrl+\\")?)
         .item(&item("notes", "Show or Hide Margin Notes", "CmdOrCtrl+Shift+M")?)
         .separator()
@@ -402,6 +424,7 @@ fn main() {
             library_info,
             move_library,
             open_privacy_settings,
+            show_in_finder,
             list_novels,
             create_novel,
             open_novel,
