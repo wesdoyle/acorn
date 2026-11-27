@@ -1,31 +1,47 @@
-/* Acorn: a quiet northern shore. Fog paper, deep-water ink, and one
-   accent the colour of oxide paint on a boat hull.
-   One typeface throughout — Iowan Old Style, which ships with macOS. */
+/* Acorn: fog over cold water. Paper the grey of a still morning on the
+   lake, ink the colour of wet slate, and one worn accent like old oxide
+   paint. Nothing on the page is pure black or pure white, and the ink is
+   kept soft on purpose: readable for hours, never stark.
+   One typeface throughout: Adobe Jenson where it is installed, otherwise
+   Athelas, the lightest old-style book face that ships with macOS. */
 
 :root {
   color-scheme: light dark;
-  --paper: #eaeef0;
-  --shelf: #dde3e6;
-  --ink: #1c2a33;
-  --soft: #62727c;
-  --faint: #1c2a331f;
-  --acorn: #9a4f35;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --paper: #e2e6e7;
+  --shelf: #d7dcde;
+  --ink: #3b4a53;
+  --soft: #6d7b83;
+  --faint: #3b4a5322;
+  --acorn: #8d5f4f;
+  --serif: "Adobe Jenson Pro", "Jenson Pro", Coelacanth, Athelas, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sidebar: 17.5rem;
   --margin: 13rem;
   --gutter: 1.75rem;
 }
 
+/* Dark follows the Mac unless Settings says otherwise. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121a20;
-    --shelf: #0d1418;
-    --ink: #cdd6da;
-    --soft: #7a8a93;
-    --faint: #cdd6da1c;
-    --acorn: #d48a66;
+  :root:not([data-theme="light"]) {
+    --paper: #1d252a;
+    --shelf: #182024;
+    --ink: #a8b3b8;
+    --soft: #6f7c83;
+    --faint: #a8b3b81f;
+    --acorn: #b48a76;
   }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1d252a;
+  --shelf: #182024;
+  --ink: #a8b3b8;
+  --soft: #6f7c83;
+  --faint: #a8b3b81f;
+  --acorn: #b48a76;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -36,7 +52,7 @@ html, body { height: 100%; margin: 0; }
 body {
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.5 var(--serif);
+  font: 17px/1.5 var(--serif);
   font-variant-numeric: oldstyle-nums;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -474,6 +490,53 @@ button:focus-visible {
 }
 
 #toast.problem { cursor: pointer; }
+
+/* ── Settings ────────────────────────────────────────── */
+
+#settings {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+#settings .card {
+  width: min(24rem, 100% - 3rem);
+  padding: 1.6rem 1.8rem 1.3rem;
+  background: var(--shelf);
+  border: 1px solid var(--faint);
+  border-radius: 6px;
+}
+
+#settings h2 {
+  margin: 0 0 1.2rem;
+  font-size: 1.3rem;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--faint);
+}
+
+.setting .choices { display: flex; gap: 1rem; }
+.setting button { color: var(--soft); font-style: italic; }
+.setting button:hover { color: var(--ink); }
+.setting button[aria-pressed="true"] { color: var(--acorn); }
+
+#settings-done {
+  display: block;
+  margin: 1.1rem 0 0 auto;
+  color: var(--acorn);
+  font-style: italic;
+}
 
 @media (max-width: 640px) {
   :root { --sidebar: 14rem; }

@@ -43,7 +43,7 @@
         <input id="title" type="text" placeholder="Chapter title" aria-label="Chapter title" autocomplete="off">
         <div id="grow" class="grow">
           <div id="twin" aria-hidden="true"></div>
-          <textarea id="prose" placeholder="Begin." aria-label="Chapter text" spellcheck="true"></textarea>
+          <textarea id="prose" placeholder="…" aria-label="Chapter text" spellcheck="true"></textarea>
         </div>
       </div>
       <article id="reading" class="sheet" hidden></article>
@@ -54,6 +54,28 @@
       <span id="count"></span>
       <button id="notes-toggle" type="button">Notes</button>
       <button id="mode" type="button">Read</button>
+    </div>
+  </div>
+
+  <div id="settings" hidden>
+    <div class="card" role="dialog" aria-label="Settings">
+      <h2>Settings</h2>
+      <div class="setting">
+        <span>Appearance</span>
+        <div class="choices" data-setting="theme">
+          <button type="button" data-value="system">Match the Mac</button>
+          <button type="button" data-value="light">Light</button>
+          <button type="button" data-value="dark">Dark</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span>Margin notes</span>
+        <div class="choices" data-setting="notes">
+          <button type="button" data-value="shown">Shown</button>
+          <button type="button" data-value="hidden">Hidden</button>
+        </div>
+      </div>
+      <button id="settings-done" type="button">Done</button>
     </div>
   </div>
 

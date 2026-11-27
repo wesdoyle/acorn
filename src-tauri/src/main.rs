@@ -330,6 +330,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let acorn = SubmenuBuilder::new(app, "Acorn")
         .about(None)
         .separator()
+        .item(&item("settings", "Settings…", "CmdOrCtrl+,")?)
+        .separator()
         .hide()
         .hide_others()
         .show_all()

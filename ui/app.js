@@ -9,7 +9,7 @@ const els = {
   total: $('total'), allNovels: $('all-novels'), page: $('page'),
   writing: $('writing'), number: $('number'), title: $('title'), twin: $('twin'), prose: $('prose'),
   reading: $('reading'), margin: $('margin'), count: $('count'), notesToggle: $('notes-toggle'),
-  mode: $('mode'), toast: $('toast'),
+  mode: $('mode'), toast: $('toast'), settings: $('settings'), settingsDone: $('settings-done'),
 };
 
 let novel = null;      // { dir, title, chapters: [{ id, title, words }] }
@@ -807,6 +807,60 @@ async function refresh() {
 window.addEventListener('focus', refresh);
 setInterval(() => { if (document.hasFocus()) refresh(); }, 20000);
 
+/* ── Settings ─────────────────────────────────────────── */
+
+// 'light' or 'dark' holds the look whatever the Mac is set to;
+// 'system' follows the Mac.
+function applyTheme(theme) {
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.dataset.theme = theme;
+    remember('acorn.theme', theme);
+  } else {
+    delete document.documentElement.dataset.theme;
+    forget('acorn.theme');
+  }
+}
+
+const settings = {
+  theme: { get: () => recall('acorn.theme') || 'system', set: applyTheme },
+  notes: { get: () => (notesOn ? 'shown' : 'hidden'), set: (value) => showNotes(value === 'shown') },
+};
+
+function renderSettings() {
+  for (const group of els.settings.querySelectorAll('.choices')) {
+    const current = settings[group.dataset.setting].get();
+    for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === current));
+  }
+}
+
+let beforeSettings = null;
+function openSettings() {
+  if (!els.settings.hidden) return closeSettings();
+  beforeSettings = document.activeElement;
+  renderSettings();
+  els.settings.hidden = false;
+  els.settingsDone.focus();
+}
+
+function closeSettings() {
+  els.settings.hidden = true;
+  beforeSettings?.focus?.({ preventScroll: true });
+}
+
+els.settings.addEventListener('click', (event) => {
+  const choice = event.target.closest('.choices button');
+  if (choice) {
+    settings[choice.parentElement.dataset.setting].set(choice.dataset.value);
+    return renderSettings();
+  }
+  // Clicking outside the card, or Done, closes it.
+  if (event.target === els.settings || event.target === els.settingsDone) closeSettings();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !els.settings.hidden) closeSettings();
+});
+
 /* ── Menus and quitting ───────────────────────────────── */
 
 function toggleContents() {
@@ -840,6 +894,7 @@ const menu = {
   'export-zip': exportArchive,
   'add-note': () => addNote(currentLine()),
   'notes': () => novel && showNotes(!notesOn),
+  'settings': openSettings,
   'new-chapter': addChapter,
   'previous': () => step(-1),
   'next': () => step(1),
@@ -858,6 +913,7 @@ listen('save-and-quit', async () => {
 
 /* ── Start ────────────────────────────────────────────── */
 
+applyTheme(recall('acorn.theme'));
 if (recall('acorn.contents') === 'hidden') document.body.classList.add('no-contents');
 if (recall('acorn.notes') === 'shown') showNotes(true);
 const last = recall('acorn.novel');
